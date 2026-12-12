@@ -17,6 +17,7 @@
 <body>
 <h1 id="title">Add to Anki</h1>
 <a id="add" href="#">➕ Add to Anki</a>
+<p class="note">📘 word (3 cards) · 📗 grammar (2 cards)</p>
 <ul id="list"></ul>
 <p class="note">Your words stay on your phone: they are in the part of the link after "#", which is never sent to any server.
 Needs the Anki Card Helper app.</p>
@@ -33,7 +34,16 @@ Needs the Anki Card Helper app.</p>
   text = lines.join("\n");
 
   var list = document.getElementById("list");
-  lines.forEach(function (l) { var li = document.createElement("li"); li.textContent = l; list.appendChild(li); });
+  // Preview: "📘 会議 · かいぎ · meeting" (labelled extras like ex:, tags: are sent but not shown here).
+  var LABEL = /^(ex|exr|exro|exm|kanji|lv|tags|type|ro)\s*[:：]/i;
+  lines.forEach(function (l) {
+    var parts = l.split(" | ");
+    var grammar = parts.some(function (p) { return /^type\s*[:：]\s*gram/i.test(p); });
+    var main = parts.filter(function (p) { return !LABEL.test(p); }).join(" · ");
+    var li = document.createElement("li");
+    li.textContent = (grammar ? "📗 " : "📘 ") + main;
+    list.appendChild(li);
+  });
   document.getElementById("title").textContent =
     lines.length ? "Add " + lines.length + " item" + (lines.length === 1 ? "" : "s") + " to Anki" : "No words in this link";
 
