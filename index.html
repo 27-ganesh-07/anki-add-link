@@ -17,7 +17,7 @@
 <body>
 <h1 id="title">Add to Anki</h1>
 <a id="add" href="#">➕ Add to Anki</a>
-<p class="note">📘 word (3 cards) · 📗 grammar (2 cards)</p>
+<p class="note">📘 word · 📗 grammar · 🗣️ phrase · 🔁 conversation · 🏠 survival Japanese (otherwise 💼 office)</p>
 <ul id="list"></ul>
 <p class="note">Your words stay on your phone: they are in the part of the link after "#", which is never sent to any server.
 Needs the Anki Card Helper app.</p>
@@ -35,13 +35,19 @@ Needs the Anki Card Helper app.</p>
 
   var list = document.getElementById("list");
   // Preview: "📘 会議 · かいぎ · meeting" (labelled extras like ex:, tags: are sent but not shown here).
-  var LABEL = /^(ex|exr|exro|exm|kanji|lv|tags|type|ro)\s*[:：]/i;
+  var LABEL = /^(ex|exr|exro|exm|kanji|lv|tags|type|ro|cat|tr|trick|st|story)\s*[:：]/i;
+  var ICONS = { gram: "📗 ", phrase: "🗣️ ", expr: "🗣️ ", repl: "🔁 ", dialog: "🔁 ", conv: "🔁 " };
   lines.forEach(function (l) {
     var parts = l.split(" | ");
-    var grammar = parts.some(function (p) { return /^type\s*[:：]\s*gram/i.test(p); });
+    var icon = "📘 ";
+    parts.forEach(function (p) {
+      var m = /^type\s*[:：]\s*([a-z]+)/i.exec(p);
+      if (m) Object.keys(ICONS).forEach(function (k) { if (m[1].toLowerCase().indexOf(k) === 0) icon = ICONS[k]; });
+    });
+    var survival = parts.some(function (p) { return /^cat\s*[:：]\s*(surv|daily|life|every)/i.test(p); });
     var main = parts.filter(function (p) { return !LABEL.test(p); }).join(" · ");
     var li = document.createElement("li");
-    li.textContent = (grammar ? "📗 " : "📘 ") + main;
+    li.textContent = icon + main + (survival ? "  🏠" : "");
     list.appendChild(li);
   });
   document.getElementById("title").textContent =
