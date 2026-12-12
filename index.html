@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Add to Anki</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 24px; background: #fff; color: #212121; }
+  h1 { font-size: 22px; margin: 0 0 12px; }
+  #add { display: block; width: 100%; padding: 22px; font-size: 24px; font-weight: bold; text-align: center;
+         color: #fff; background: #3F51B5; border-radius: 14px; text-decoration: none; }
+  ul { padding-left: 20px; font-size: 18px; line-height: 1.6; }
+  .note { color: #757575; font-size: 14px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<h1 id="title">Add to Anki</h1>
+<a id="add" href="#">➕ Add to Anki</a>
+<ul id="list"></ul>
+<p class="note">Your words stay on your phone: they are in the part of the link after "#", which is never sent to any server.
+Needs the Anki Card Helper app.</p>
+<script>
+  // The word list is in the link after "#", written by Claude with no spaces:
+  //   #会議|かいぎ|meeting%0A確認|かくにん|to+check
+  // "|" between parts, "+" for a space, "%0A" (or "\n" or ";;") between items.
+  var raw = location.hash.slice(1).replace(/\+/g, "%20");
+  var text;
+  try { text = decodeURIComponent(raw); } catch (e) { text = raw.replace(/%20/g, " "); }
+  var lines = text.replace(/\\n|;;/g, "\n").split("\n")
+    .map(function (l) { return l.split("|").map(function (p) { return p.trim(); }).filter(Boolean).join(" | "); })
+    .filter(function (l) { return l; });
+  text = lines.join("\n");
+
+  var list = document.getElementById("list");
+  lines.forEach(function (l) { var li = document.createElement("li"); li.textContent = l; list.appendChild(li); });
+  document.getElementById("title").textContent =
+    lines.length ? "Add " + lines.length + " item" + (lines.length === 1 ? "" : "s") + " to Anki" : "No words in this link";
+
+  // Android "intent:" link: opens Anki Card Helper directly.
+  var intentUrl = "intent://add?text=" + encodeURIComponent(text) +
+    "#Intent;scheme=ankicardhelper;package=com.ganesh.ankicardhelper;end";
+  var add = document.getElementById("add");
+  if (lines.length) { add.href = intentUrl; } else { add.style.display = "none"; }
+</script>
+</body>
+</html>
